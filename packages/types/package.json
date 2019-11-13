@@ -1,5 +1,13 @@
 {
   "name": "@web3-react/types",
+  "author": "Noah Zinsmeister <noahwz@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NoahZinsmeister/web3-react.git"
+  },
+  "engines": {
+    "node": "^10"
+  },
   "version": "0.0.1",
   "main": "dist/index.js",
   "module": "dist/core.esm.js",
@@ -11,5 +19,6 @@
     "start": "tsdx watch",
     "build": "tsdx build",
     "lint": "tsdx lint src"
-  }
+  },
+  "license": "GPL-3.0-or-later"
 }

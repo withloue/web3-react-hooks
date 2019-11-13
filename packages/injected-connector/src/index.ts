@@ -1,7 +1,5 @@
-import { ConnectorUpdate } from '@web3-react/types'
-import { AbstractConnectorArguments } from '@web3-react/types'
+import { AbstractConnectorArguments, ConnectorUpdate } from '@web3-react/types'
 import { AbstractConnector, UnsupportedChainIdError } from '@web3-react/abstract-connector'
-
 export { UnsupportedChainIdError }
 
 export class NoEthereumProviderError extends Error {
@@ -21,6 +19,8 @@ export class UserRejectedRequestError extends Error {
 }
 
 export class InjectedConnector extends AbstractConnector {
+  private provider: any
+
   constructor(kwargs: AbstractConnectorArguments = {}) {
     super(kwargs)
 
@@ -29,8 +29,6 @@ export class InjectedConnector extends AbstractConnector {
     this.handleChainChanged = this.handleChainChanged.bind(this)
     this.handleAccountsChanged = this.handleAccountsChanged.bind(this)
     this.handleClose = this.handleClose.bind(this)
-
-    this.getChainId = this.getChainId.bind(this)
   }
 
   private handleConnect(): void {
@@ -84,17 +82,20 @@ export class InjectedConnector extends AbstractConnector {
   }
 
   public async activate(): Promise<ConnectorUpdate> {
-    if (!window.ethereum) {
+    const { ethereum } = window
+    if (!ethereum) {
       throw new NoEthereumProviderError()
     }
+    this.provider = ethereum
+    const { provider } = this
 
-    window.ethereum.on('connect', this.handleConnect)
-    window.ethereum.on('networkChanged', this.handleNetworkChanged)
-    window.ethereum.on('chainChanged', this.handleChainChanged)
-    window.ethereum.on('accountsChanged', this.handleAccountsChanged)
-    window.ethereum.on('close', this.handleClose)
+    provider.on('connect', this.handleConnect)
+    provider.on('networkChanged', this.handleNetworkChanged)
+    provider.on('chainChanged', this.handleChainChanged)
+    provider.on('accountsChanged', this.handleAccountsChanged)
+    provider.on('close', this.handleClose)
 
-    const accounts = await window.ethereum.send('eth_requestAccounts').catch((error: Error): void => {
+    const accounts = await provider.send('eth_requestAccounts').catch((error: Error): void => {
       if ((error as any).code === 4001) {
         throw new UserRejectedRequestError()
       }
@@ -102,47 +103,31 @@ export class InjectedConnector extends AbstractConnector {
       throw error
     })
 
-    return { provider: window.ethereum, account: accounts[0] }
+    return { provider, account: accounts[0] }
   }
 
   public async getProvider(): Promise<any> {
-    if (!window.ethereum) {
-      throw new NoEthereumProviderError()
-    }
-
-    return window.ethereum
+    return this.provider
   }
 
   public async getChainId(): Promise<number> {
-    if (!window.ethereum) {
-      throw new NoEthereumProviderError()
-    }
-
-    return await window.ethereum.send('eth_chainId').then(({ result }: any): number => {
-      const chainId = parseInt(result, 16)
-      this.validateChainId(chainId)
-      return chainId
-    })
+    const chainId = await this.provider.send('eth_chainId').then(({ result }: any): number => parseInt(result, 16))
+    this.validateChainId(chainId)
+    return chainId
   }
 
   public async getAccount(): Promise<null | string> {
-    if (!window.ethereum) {
-      throw new NoEthereumProviderError()
-    }
-
-    const accounts: string[] = await window.ethereum.send('eth_accounts').then(({ result }: any): string[] => result)
+    const accounts: string[] = await this.provider.send('eth_accounts').then(({ result }: any): string[] => result)
     return accounts[0]
   }
 
   public deactivate() {
-    if (!window.ethereum) {
-      throw new NoEthereumProviderError()
-    }
-
-    window.ethereum.removeListener('connect', this.handleConnect)
-    window.ethereum.removeListener('networkChanged', this.handleNetworkChanged)
-    window.ethereum.removeListener('chainChanged', this.handleChainChanged)
-    window.ethereum.removeListener('accountsChanged', this.handleAccountsChanged)
-    window.ethereum.removeListener('close', this.handleClose)
+    const { provider } = this
+    provider.removeListener('connect', this.handleConnect)
+    provider.removeListener('networkChanged', this.handleNetworkChanged)
+    provider.removeListener('chainChanged', this.handleChainChanged)
+    provider.removeListener('accountsChanged', this.handleAccountsChanged)
+    provider.removeListener('close', this.handleClose)
+    this.provider = undefined
   }
 }
