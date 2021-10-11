@@ -34,7 +34,7 @@ export class WalletLink extends Connector {
     const { url, ...options } = this.options
 
     const provider = await import('walletlink')
-      .then((m) => m?.default ?? m)
+      .then((m) => m.WalletLink)
       .then((WalletLink) => new WalletLink(options).makeWeb3Provider(url))
 
     this.provider = (provider as unknown as Provider) ?? undefined
