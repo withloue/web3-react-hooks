@@ -1,11 +1,8 @@
-import { URI_AVAILABLE } from '@web3-react/walletconnect-v2'
+import { URI_AVAILABLE } from '@web3-react/walletconnect'
 import { useEffect, useState } from 'react'
 
-import { MAINNET_CHAINS } from '../../chains'
-import { hooks, walletConnectV2 } from '../../connectors/walletConnect'
+import { hooks, walletConnect } from '../../connectors/walletConnect'
 import { Card } from '../Card'
-
-const CHAIN_IDS = Object.keys(MAINNET_CHAINS).map(Number)
 
 const { useChainId, useAccounts, useIsActivating, useIsActive, useProvider, useENSNames } = hooks
 
@@ -23,23 +20,22 @@ export default function WalletConnectCard() {
 
   // log URI when available
   useEffect(() => {
-    walletConnectV2.events.on(URI_AVAILABLE, (uri: string) => {
+    walletConnect.events.on(URI_AVAILABLE, (uri: string) => {
       console.log(`uri: ${uri}`)
     })
   }, [])
 
   // attempt to connect eagerly on mount
   useEffect(() => {
-    walletConnectV2.connectEagerly().catch((error) => {
-      console.debug('Failed to connect eagerly to walletconnect', error)
+    walletConnect.connectEagerly().catch(() => {
+      console.debug('Failed to connect eagerly to walletconnect')
     })
   }, [])
 
   return (
     <Card
-      connector={walletConnectV2}
+      connector={walletConnect}
       activeChainId={chainId}
-      chainIds={CHAIN_IDS}
       isActivating={isActivating}
       isActive={isActive}
       error={error}
