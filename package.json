@@ -1,6 +1,6 @@
 {
   "private": true,
-  "name": "web3-react",
+  "name": "web3-react-hooks",
   "engines": {
     "node": "^16 || ^18"
   },
@@ -26,7 +26,7 @@
     "@types/react": "^18.0.5",
     "@typescript-eslint/eslint-plugin": "^5.19.0",
     "@typescript-eslint/parser": "^5.19.0",
-    "@uniswap/eslint-config": "^1.1.1",
+    "@withloue/eslint-config": "^1.1.1",
     "eslint": "^8.13.0",
     "jest": "^27.5.1",
     "lerna": "^5",
